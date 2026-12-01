@@ -1,0 +1,148 @@
+{
+  "width": 1000,
+  "height": 1250,
+  "title": "Hoạt động xử lý ảnh bất đồng bộ",
+  "nodes": [
+    {
+      "box": [
+        220,
+        80,
+        780,
+        170
+      ],
+      "text": "Chọn ảnh JPEG / PNG / WebP / GIF"
+    },
+    {
+      "box": [
+        220,
+        240,
+        780,
+        340
+      ],
+      "text": "Frontend và API kiểm tra\n0 < dung lượng ≤ 10 MiB"
+    },
+    {
+      "box": [
+        220,
+        420,
+        780,
+        520
+      ],
+      "text": "Nhận UUID và URL ký\nPUT trực tiếp vào S3 uploads"
+    },
+    {
+      "box": [
+        220,
+        600,
+        780,
+        710
+      ],
+      "text": "S3 kích hoạt Lambda resize\nGiải mã ảnh ≤ 50 triệu pixel"
+    },
+    {
+      "box": [
+        220,
+        790,
+        780,
+        900
+      ],
+      "text": "Tạo 3 JPEG, ghi metadata\ncompleted hoặc failed"
+    },
+    {
+      "box": [
+        220,
+        1010,
+        780,
+        1130
+      ],
+      "text": "React hỏi API mỗi 2 giây\nHiển thị kết quả hoặc lỗi"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          500,
+          170
+        ],
+        [
+          500,
+          240
+        ]
+      ],
+      "label": "Bắt đầu",
+      "label_at": [
+        515,
+        190
+      ]
+    },
+    {
+      "points": [
+        [
+          500,
+          340
+        ],
+        [
+          500,
+          420
+        ]
+      ],
+      "label": "Hợp lệ, nếu sai thì dừng và báo lỗi",
+      "label_at": [
+        280,
+        363
+      ]
+    },
+    {
+      "points": [
+        [
+          500,
+          520
+        ],
+        [
+          500,
+          600
+        ]
+      ],
+      "label": "ObjectCreated",
+      "label_at": [
+        520,
+        545
+      ]
+    },
+    {
+      "points": [
+        [
+          500,
+          710
+        ],
+        [
+          500,
+          790
+        ]
+      ],
+      "label": "Lỗi dữ liệu ghi failed, lỗi tạm thời retry",
+      "label_at": [
+        240,
+        735
+      ]
+    },
+    {
+      "points": [
+        [
+          500,
+          900
+        ],
+        [
+          500,
+          1010
+        ]
+      ],
+      "label": "API đọc metadata từ S3 results\nĐang chờ thì tiếp tục polling đến timeout",
+      "label_at": [
+        260,
+        930
+      ]
+    }
+  ]
+}

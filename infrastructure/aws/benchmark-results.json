@@ -1,0 +1,134 @@
+{
+  "tested_at": "2026-11-30T12:29:35.410687+00:00",
+  "method": "Sequential runs. End-to-end includes URL issuance, upload, polling and downloading all three JPEG outputs for verification.",
+  "results": [
+    {
+      "filename": "test004.jpg",
+      "job_id": "902e7db9-fa25-4067-8c74-61134ffe25c7",
+      "status": "completed",
+      "function_duration_ms": 179,
+      "end_to_end_seconds": 6.466,
+      "run": 1,
+      "file_bytes": 82927,
+      "file_mib": 0.079,
+      "sha256": "f8337602f7950d88c2a6ff8128e6852406aa4e366a4a1ff02756af9c15955214"
+    },
+    {
+      "filename": "test004.jpg",
+      "job_id": "14abbba4-b2af-4f84-9739-73bac58c5223",
+      "status": "completed",
+      "function_duration_ms": 227,
+      "end_to_end_seconds": 9.161,
+      "run": 2,
+      "file_bytes": 82927,
+      "file_mib": 0.079,
+      "sha256": "f8337602f7950d88c2a6ff8128e6852406aa4e366a4a1ff02756af9c15955214"
+    },
+    {
+      "filename": "test004.jpg",
+      "job_id": "b198fae5-c5a9-488c-b7aa-ac4c49e7d3c1",
+      "status": "completed",
+      "function_duration_ms": 193,
+      "end_to_end_seconds": 7.585,
+      "run": 3,
+      "file_bytes": 82927,
+      "file_mib": 0.079,
+      "sha256": "f8337602f7950d88c2a6ff8128e6852406aa4e366a4a1ff02756af9c15955214"
+    },
+    {
+      "filename": "test012.jpg",
+      "job_id": "e7ef970e-8bff-4977-a757-daa8ef629e14",
+      "status": "completed",
+      "function_duration_ms": 1809,
+      "end_to_end_seconds": 36.956,
+      "run": 1,
+      "file_bytes": 3617992,
+      "file_mib": 3.45,
+      "sha256": "46575fc2f78d0d742dc8fe756455b15a6a38d1809299e863ba9a0b298032a71e"
+    },
+    {
+      "filename": "test012.jpg",
+      "job_id": "e2faaec7-b568-4598-9d4f-738e34694f70",
+      "status": "completed",
+      "function_duration_ms": 1786,
+      "end_to_end_seconds": 21.712,
+      "run": 2,
+      "file_bytes": 3617992,
+      "file_mib": 3.45,
+      "sha256": "46575fc2f78d0d742dc8fe756455b15a6a38d1809299e863ba9a0b298032a71e"
+    },
+    {
+      "filename": "test012.jpg",
+      "job_id": "ed110df4-6d57-46b4-8e5b-68fbcc2125a1",
+      "status": "completed",
+      "function_duration_ms": 1778,
+      "end_to_end_seconds": 10.204,
+      "run": 3,
+      "file_bytes": 3617992,
+      "file_mib": 3.45,
+      "sha256": "46575fc2f78d0d742dc8fe756455b15a6a38d1809299e863ba9a0b298032a71e"
+    },
+    {
+      "filename": "Pi7_Tool_test004.jpg",
+      "job_id": "ad19ec37-2679-4aa2-bcb6-992511902896",
+      "status": "completed",
+      "function_duration_ms": 296,
+      "end_to_end_seconds": 5.939,
+      "run": 1,
+      "file_bytes": 10231088,
+      "file_mib": 9.757,
+      "sha256": "3f39b3d8abff8cd4d3772833744d45c157a02ba1dc1b4e55c38fa016ac425a9c"
+    },
+    {
+      "filename": "Pi7_Tool_test004.jpg",
+      "job_id": "d93ce2d8-9470-4b87-a997-bc37d4f02a2e",
+      "status": "completed",
+      "function_duration_ms": 368,
+      "end_to_end_seconds": 21.383,
+      "run": 2,
+      "file_bytes": 10231088,
+      "file_mib": 9.757,
+      "sha256": "3f39b3d8abff8cd4d3772833744d45c157a02ba1dc1b4e55c38fa016ac425a9c"
+    },
+    {
+      "filename": "Pi7_Tool_test004.jpg",
+      "job_id": "6c7f9c0e-be3e-45c9-b75c-81fbb4a65379",
+      "status": "completed",
+      "function_duration_ms": 292,
+      "end_to_end_seconds": 26.738,
+      "run": 3,
+      "file_bytes": 10231088,
+      "file_mib": 9.757,
+      "sha256": "3f39b3d8abff8cd4d3772833744d45c157a02ba1dc1b4e55c38fa016ac425a9c"
+    }
+  ],
+  "summaries": [
+    {
+      "filename": "test004.jpg",
+      "samples": 3,
+      "file_mib": 0.079,
+      "mean_function_ms": 199.67,
+      "mean_end_to_end_seconds": 7.737,
+      "min_end_to_end_seconds": 6.466,
+      "max_end_to_end_seconds": 9.161
+    },
+    {
+      "filename": "test012.jpg",
+      "samples": 3,
+      "file_mib": 3.45,
+      "mean_function_ms": 1791,
+      "mean_end_to_end_seconds": 22.957,
+      "min_end_to_end_seconds": 10.204,
+      "max_end_to_end_seconds": 36.956
+    },
+    {
+      "filename": "Pi7_Tool_test004.jpg",
+      "samples": 3,
+      "file_mib": 9.757,
+      "mean_function_ms": 318.67,
+      "mean_end_to_end_seconds": 18.02,
+      "min_end_to_end_seconds": 5.939,
+      "max_end_to_end_seconds": 26.738
+    }
+  ]
+}

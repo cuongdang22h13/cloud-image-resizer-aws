@@ -1,0 +1,223 @@
+{
+  "exported_at_utc": "2026-11-30T17:04:10.133638+00:00",
+  "region": "ap-southeast-2",
+  "dashboard": "cloud-image-resizer-monitoring",
+  "source": "AWS CloudWatch GetMetricWidgetImage, GetMetricStatistics and FilterLogEvents APIs",
+  "window_start_utc": "2026-11-30T09:04:10.133638+00:00",
+  "window_end_utc": "2026-11-30T17:04:10.133638+00:00",
+  "widgets": [
+    {
+      "region": "ap-southeast-2",
+      "width": 1200,
+      "height": 440,
+      "view": "timeSeries",
+      "period": 300,
+      "timezone": "+0700",
+      "start": "2026-11-30T09:04:10.133638+00:00",
+      "end": "2026-11-30T17:04:10.133638+00:00",
+      "legend": {
+        "position": "bottom"
+      },
+      "title": "Completed and failed processing executions",
+      "stat": "Sum",
+      "metrics": [
+        [
+          "cloud-image-resizer",
+          "SuccessfulImages"
+        ],
+        [
+          "cloud-image-resizer",
+          "FailedImages"
+        ]
+      ]
+    },
+    {
+      "region": "ap-southeast-2",
+      "width": 1200,
+      "height": 440,
+      "view": "timeSeries",
+      "period": 300,
+      "timezone": "+0700",
+      "start": "2026-11-30T09:04:10.133638+00:00",
+      "end": "2026-11-30T17:04:10.133638+00:00",
+      "legend": {
+        "position": "bottom"
+      },
+      "title": "Successful worker duration in milliseconds",
+      "metrics": [
+        [
+          "cloud-image-resizer",
+          "ProcessingMilliseconds",
+          {
+            "stat": "Average",
+            "label": "Average"
+          }
+        ],
+        [
+          "cloud-image-resizer",
+          "ProcessingMilliseconds",
+          {
+            "stat": "Maximum",
+            "label": "Maximum"
+          }
+        ]
+      ]
+    },
+    {
+      "region": "ap-southeast-2",
+      "width": 1200,
+      "height": 440,
+      "view": "timeSeries",
+      "period": 300,
+      "timezone": "+0700",
+      "start": "2026-11-30T09:04:10.133638+00:00",
+      "end": "2026-11-30T17:04:10.133638+00:00",
+      "legend": {
+        "position": "bottom"
+      },
+      "title": "Resize Lambda invocations and unhandled runtime errors",
+      "stat": "Sum",
+      "metrics": [
+        [
+          "AWS/Lambda",
+          "Invocations",
+          "FunctionName",
+          "cloud-image-resizer-resize"
+        ],
+        [
+          "AWS/Lambda",
+          "Errors",
+          "FunctionName",
+          "cloud-image-resizer-resize"
+        ]
+      ]
+    }
+  ],
+  "latest_smoke_job_logs": [
+    {
+      "timestamp_utc": "2026-11-30T17:03:09.002000+00:00",
+      "job_id": "6a50d69f-a0aa-4e2e-9fc6-b03c5183ec91",
+      "status": "failed",
+      "duration_ms": 19
+    },
+    {
+      "timestamp_utc": "2026-11-30T17:03:04.021000+00:00",
+      "job_id": "0adf3e2a-d294-4134-af62-37e07405eff6",
+      "status": "completed",
+      "duration_ms": 126
+    },
+    {
+      "timestamp_utc": "2026-11-30T17:03:02.153000+00:00",
+      "job_id": "98c1c141-6555-4e07-9c0b-e8d9aed27681",
+      "status": "completed",
+      "duration_ms": 270
+    },
+    {
+      "timestamp_utc": "2026-11-30T17:02:56.857000+00:00",
+      "job_id": "ba6a08c5-7def-48ab-9b3a-4e58d0070582",
+      "status": "completed",
+      "duration_ms": 270
+    },
+    {
+      "timestamp_utc": "2026-11-30T17:02:56.826000+00:00",
+      "job_id": "303aca4b-5319-4950-94ef-dce2f5909180",
+      "status": "completed",
+      "duration_ms": 288
+    },
+    {
+      "timestamp_utc": "2026-11-30T17:02:56.701000+00:00",
+      "job_id": "b6f7a40e-be55-41fa-9f08-e90352bd6740",
+      "status": "completed",
+      "duration_ms": 276
+    }
+  ],
+  "metrics": {
+    "SuccessfulImages": [
+      {
+        "Timestamp": "2026-11-30T19:44:00+07:00",
+        "Sum": 1.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:49:00+07:00",
+        "Sum": 5.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:24:00+07:00",
+        "Sum": 10.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:29:00+07:00",
+        "Sum": 2.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T23:59:00+07:00",
+        "Sum": 5.0,
+        "Unit": "None"
+      }
+    ],
+    "FailedImages": [
+      {
+        "Timestamp": "2026-11-30T19:44:00+07:00",
+        "Sum": 0.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:49:00+07:00",
+        "Sum": 1.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:24:00+07:00",
+        "Sum": 1.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T19:29:00+07:00",
+        "Sum": 0.0,
+        "Unit": "None"
+      },
+      {
+        "Timestamp": "2026-11-30T23:59:00+07:00",
+        "Sum": 1.0,
+        "Unit": "None"
+      }
+    ],
+    "ProcessingMilliseconds": [
+      {
+        "Timestamp": "2026-11-30T19:29:00+07:00",
+        "Average": 330.0,
+        "Maximum": 368.0,
+        "Unit": "Milliseconds"
+      },
+      {
+        "Timestamp": "2026-11-30T23:59:00+07:00",
+        "Average": 246.0,
+        "Maximum": 288.0,
+        "Unit": "Milliseconds"
+      },
+      {
+        "Timestamp": "2026-11-30T19:24:00+07:00",
+        "Average": 709.3,
+        "Maximum": 1809.0,
+        "Unit": "Milliseconds"
+      },
+      {
+        "Timestamp": "2026-11-30T19:49:00+07:00",
+        "Average": 238.2,
+        "Maximum": 290.0,
+        "Unit": "Milliseconds"
+      },
+      {
+        "Timestamp": "2026-11-30T19:44:00+07:00",
+        "Average": 336.0,
+        "Maximum": 336.0,
+        "Unit": "Milliseconds"
+      }
+    ]
+  },
+  "notes": "Execution counts can include duplicate event deliveries. ProcessingMilliseconds includes completed jobs only. Lambda Errors differs from handled invalid-image failures."
+}

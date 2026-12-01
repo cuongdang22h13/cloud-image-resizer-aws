@@ -1,0 +1,223 @@
+{
+  "width": 1600,
+  "height": 900,
+  "title": "Kiến trúc triển khai AWS tại ap-southeast-2",
+  "nodes": [
+    {
+      "box": [
+        40,
+        110,
+        310,
+        230
+      ],
+      "text": "Trình duyệt React\nCloudFront + S3 site"
+    },
+    {
+      "box": [
+        620,
+        100,
+        940,
+        230
+      ],
+      "text": "API Gateway HTTP API\nLambda API 256 MB"
+    },
+    {
+      "box": [
+        40,
+        420,
+        360,
+        550
+      ],
+      "text": "S3 uploads riêng tư\nuploads/{UUID}/file"
+    },
+    {
+      "box": [
+        620,
+        420,
+        940,
+        550
+      ],
+      "text": "Lambda resize 2048 MB\nPython 3.13 + Pillow"
+    },
+    {
+      "box": [
+        1220,
+        420,
+        1560,
+        550
+      ],
+      "text": "S3 results riêng tư\n3 JPEG + metadata"
+    },
+    {
+      "box": [
+        650,
+        720,
+        1100,
+        830
+      ],
+      "text": "CloudWatch Logs và Dashboard\nSuccess / Failure / Duration"
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          310,
+          155
+        ],
+        [
+          620,
+          155
+        ]
+      ],
+      "label": "1  POST signed-url\n2  GET status định kỳ",
+      "label_at": [
+        335,
+        90
+      ]
+    },
+    {
+      "points": [
+        [
+          175,
+          230
+        ],
+        [
+          175,
+          420
+        ]
+      ],
+      "label": "3  PUT trực tiếp\nURL ký 900 giây",
+      "label_at": [
+        190,
+        290
+      ]
+    },
+    {
+      "points": [
+        [
+          360,
+          480
+        ],
+        [
+          620,
+          480
+        ]
+      ],
+      "label": "4  ObjectCreated\nprefix uploads/",
+      "label_at": [
+        382,
+        405
+      ]
+    },
+    {
+      "points": [
+        [
+          940,
+          480
+        ],
+        [
+          1220,
+          480
+        ]
+      ],
+      "label": "5  Ghi 320/640/1024\ncompleted hoặc failed",
+      "label_at": [
+        955,
+        402
+      ]
+    },
+    {
+      "points": [
+        [
+          940,
+          180
+        ],
+        [
+          1380,
+          180
+        ],
+        [
+          1380,
+          420
+        ]
+      ],
+      "label": "6  Đọc metadata\nKý GET 3600 giây",
+      "label_at": [
+        1140,
+        225
+      ]
+    },
+    {
+      "points": [
+        [
+          40,
+          180
+        ],
+        [
+          15,
+          180
+        ],
+        [
+          15,
+          650
+        ],
+        [
+          1580,
+          650
+        ],
+        [
+          1580,
+          500
+        ],
+        [
+          1560,
+          500
+        ]
+      ],
+      "label": "7  Trình duyệt GET ảnh qua URL ký",
+      "label_at": [
+        380,
+        620
+      ]
+    },
+    {
+      "points": [
+        [
+          780,
+          550
+        ],
+        [
+          780,
+          720
+        ]
+      ],
+      "label": "JSON log",
+      "label_at": [
+        794,
+        662
+      ]
+    },
+    {
+      "points": [
+        [
+          940,
+          225
+        ],
+        [
+          1060,
+          300
+        ],
+        [
+          1060,
+          720
+        ]
+      ],
+      "label": "Log API",
+      "label_at": [
+        1073,
+        330
+      ]
+    }
+  ]
+}

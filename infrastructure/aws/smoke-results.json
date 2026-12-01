@@ -1,0 +1,62 @@
+{
+  "tested_at": "2026-12-01T00:03:09+0700",
+  "api_base_url": "https://5nsbtgbxck.execute-api.ap-southeast-2.amazonaws.com",
+  "checks": [
+    "cors_preflight",
+    "health",
+    "oversize_rejected",
+    "mime_rejected",
+    "invalid_job_rejected",
+    "concurrent_same_name_uploads",
+    "transparent_png",
+    "webp",
+    "animated_gif",
+    "reused_upload_url_rejected",
+    "three_jpeg_widths",
+    "corrupt_image_failed"
+  ],
+  "results": [
+    {
+      "filename": "same-name.jpg",
+      "job_id": "ba6a08c5-7def-48ab-9b3a-4e58d0070582",
+      "status": "completed",
+      "function_duration_ms": 270,
+      "end_to_end_seconds": 8.921
+    },
+    {
+      "filename": "same-name.jpg",
+      "job_id": "b6f7a40e-be55-41fa-9f08-e90352bd6740",
+      "status": "completed",
+      "function_duration_ms": 276,
+      "end_to_end_seconds": 8.817
+    },
+    {
+      "filename": "transparent.png",
+      "job_id": "303aca4b-5319-4950-94ef-dce2f5909180",
+      "status": "completed",
+      "function_duration_ms": 288,
+      "end_to_end_seconds": 7.287
+    },
+    {
+      "filename": "sample.webp",
+      "job_id": "98c1c141-6555-4e07-9c0b-e8d9aed27681",
+      "status": "completed",
+      "function_duration_ms": 270,
+      "end_to_end_seconds": 5.415
+    },
+    {
+      "filename": "animated.gif",
+      "job_id": "0adf3e2a-d294-4134-af62-37e07405eff6",
+      "status": "completed",
+      "function_duration_ms": 126,
+      "end_to_end_seconds": 5.454
+    },
+    {
+      "filename": "broken.jpg",
+      "job_id": "6a50d69f-a0aa-4e2e-9fc6-b03c5183ec91",
+      "status": "failed",
+      "function_duration_ms": 19,
+      "end_to_end_seconds": 2.743
+    }
+  ]
+}

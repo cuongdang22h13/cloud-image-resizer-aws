@@ -1,0 +1,16 @@
+{
+  "Profile": "cloud-image-resizer",
+  "Region": "ap-southeast-2",
+  "AccountId": "819717422955",
+  "StackName": "cloud-image-resizer",
+  "ApiBaseUrl": "https://5nsbtgbxck.execute-api.ap-southeast-2.amazonaws.com",
+  "UploadBucket": "cir-819717422955-ap-southeast-2-uploads",
+  "ResultBucket": "cir-819717422955-ap-southeast-2-results",
+  "ResizeFunction": "cloud-image-resizer-resize",
+  "DashboardName": "cloud-image-resizer-monitoring",
+  "WebsiteBucket": "cloud-image-resizer-websitebucket-1cfv3jtd6inx",
+  "WebsiteDistribution": "ECJFVA9TFPEQ6",
+  "WebsiteUrl": "https://d1h42cglav0hjq.cloudfront.net",
+  "ArtifactBucket": "cir-819717422955-ap-southeast-2-artifacts",
+  "ArtifactKey": "packages/ae1362b0348702fc4e309be5cf57d85af80bc63f263512b24d8ff49f4b033a5f.zip"
+}

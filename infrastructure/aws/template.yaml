@@ -1,0 +1,327 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Serverless image resizer using S3, Lambda and an HTTP API
+Parameters:
+  ArtifactBucket:
+    Type: String
+  ArtifactKey:
+    Type: String
+  UploadBucketName:
+    Type: String
+  ResultBucketName:
+    Type: String
+Resources:
+  ResultBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref ResultBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ['*']
+            AllowedMethods: [GET, HEAD]
+            AllowedHeaders: ['*']
+            MaxAge: 3600
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: UploadAndReadResults
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${UploadBucketName}/uploads/*
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ResultBucketName}/resized/*
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ResultBucketName}
+              - Effect: Allow
+                Action: logs:CreateLogStream
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-api:*
+              - Effect: Allow
+                Action: logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-api:*
+  ResizeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadUploadAndWriteResults
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${UploadBucketName}/uploads/*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ResultBucketName}/resized/*
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-resize:*
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-api
+      RetentionInDays: 7
+  ResizeLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-resize
+      RetentionInDays: 7
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ApiLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-api
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: handler.api_handler
+      Role: !GetAtt ApiRole.Arn
+      MemorySize: 256
+      Timeout: 20
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+      Environment:
+        Variables:
+          UPLOAD_BUCKET: !Ref UploadBucketName
+          RESULT_BUCKET: !Ref ResultBucketName
+  ResizeFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ResizeLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-resize
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: handler.resize_handler
+      Role: !GetAtt ResizeRole.Arn
+      MemorySize: 2048
+      Timeout: 90
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+      Environment:
+        Variables:
+          UPLOAD_BUCKET: !Ref UploadBucketName
+          RESULT_BUCKET: !Ref ResultBucketName
+  ResizeRetryConfiguration:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref ResizeFunction
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 2
+      MaximumEventAgeInSeconds: 3600
+  AllowS3Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ResizeFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub arn:${AWS::Partition}:s3:::${UploadBucketName}
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: AllowS3Invoke
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref UploadBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ['*']
+            AllowedMethods: [PUT]
+            AllowedHeaders: ['Content-Type', 'If-None-Match']
+            MaxAge: 3600
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt ResizeFunction.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: uploads/
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub ${AWS::StackName}-http
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Content-Type]
+        MaxAge: 3600
+  ApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ApiFunction.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 25000
+  DefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: $default
+      Target: !Join ['/', [integrations, !Ref ApiIntegration]]
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+  AllowApiInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*
+  SuccessMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ResizeLogGroup
+      FilterPattern: '{ $.event = "resize_finished" && $.status = "completed" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub ${AWS::StackName}
+          MetricName: SuccessfulImages
+          MetricValue: '1'
+          DefaultValue: 0
+  FailureMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ResizeLogGroup
+      FilterPattern: '{ $.event = "resize_finished" && $.status = "failed" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub ${AWS::StackName}
+          MetricName: FailedImages
+          MetricValue: '1'
+          DefaultValue: 0
+  DurationMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ResizeLogGroup
+      FilterPattern: '{ $.event = "resize_finished" && $.status = "completed" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub ${AWS::StackName}
+          MetricName: ProcessingMilliseconds
+          MetricValue: $.duration_ms
+          Unit: Milliseconds
+  MonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub ${AWS::StackName}-monitoring
+      DashboardBody: !Sub |
+        {"start":"-PT3H","periodOverride":"inherit","widgets":[
+          {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"Image processing outcomes","region":"${AWS::Region}","view":"timeSeries","stat":"Sum","period":60,"metrics":[["${AWS::StackName}","SuccessfulImages"],["${AWS::StackName}","FailedImages"]]}},
+          {"type":"metric","x":12,"y":0,"width":12,"height":6,"properties":{"title":"Processing duration","region":"${AWS::Region}","view":"timeSeries","period":60,"metrics":[["${AWS::StackName}","ProcessingMilliseconds",{"stat":"Average","label":"Average milliseconds"}],["${AWS::StackName}","ProcessingMilliseconds",{"stat":"Maximum","label":"Maximum milliseconds"}]]}},
+          {"type":"metric","x":0,"y":6,"width":12,"height":6,"properties":{"title":"Lambda invocations and runtime errors","region":"${AWS::Region}","view":"timeSeries","stat":"Sum","period":60,"metrics":[["AWS/Lambda","Invocations","FunctionName","${ResizeFunction}"],["AWS/Lambda","Errors","FunctionName","${ResizeFunction}"]]}},
+          {"type":"log","x":12,"y":6,"width":12,"height":6,"properties":{"title":"Recent processing jobs","region":"${AWS::Region}","view":"table","query":"SOURCE '/aws/lambda/${AWS::StackName}-resize' | fields @timestamp, job_id, status, duration_ms | filter event = 'resize_finished' | sort @timestamp desc | limit 20"}}
+        ]}
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+  WebsiteAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-website-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  WebsiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_100
+        HttpVersion: http2
+        Origins:
+          - Id: website
+            DomainName: !GetAtt WebsiteBucket.RegionalDomainName
+            OriginAccessControlId: !Ref WebsiteAccessControl
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: website
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+          MinTTL: 0
+          DefaultTTL: 300
+          MaxTTL: 86400
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${WebsiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebsiteDistribution}
+Outputs:
+  ApiBaseUrl:
+    Value: !GetAtt HttpApi.ApiEndpoint
+  UploadBucket:
+    Value: !Ref UploadBucket
+  ResultBucket:
+    Value: !Ref ResultBucket
+  ResizeFunction:
+    Value: !Ref ResizeFunction
+  DashboardName:
+    Value: !Ref MonitoringDashboard
+  WebsiteBucket:
+    Value: !Ref WebsiteBucket
+  WebsiteDistribution:
+    Value: !Ref WebsiteDistribution
+  WebsiteUrl:
+    Value: !Sub https://${WebsiteDistribution.DomainName}
